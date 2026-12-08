@@ -1,71 +1,54 @@
 public class Oda {
-    private int odaNo;
+    private final int odaNumarasi;
     private String odaTipi;
-    private double gecelikUcret;
     private int kapasite;
-    private boolean musaitMi;
+    private double geceFiyati;
 
-    public Oda(int odaNo, String odaTipi, double gecelikUcret, int kapasite) {
-        if (odaNo <= 0) {
-            throw new IllegalArgumentException("Oda numarasi 0'dan buyuk olmalidir.");
+    public Oda(int odaNumarasi, String odaTipi, int kapasite, double geceFiyati) {
+        if (odaNumarasi < 100 || odaNumarasi > 999) {
+            throw new IllegalArgumentException("Oda numarasi 100 ile 999 arasinda olmalidir.");
         }
-        if (odaTipi == null || odaTipi.isBlank()) {
-            throw new IllegalArgumentException("Oda tipi bos veya sadece bosluk olamaz.");
+        if (odaTipi == null || (!odaTipi.equals("Tek") && !odaTipi.equals("Çift") && !odaTipi.equals("Aile"))) {
+            throw new IllegalArgumentException("Oda tipi yalnizca Tek, Çift veya Aile olabilir.");
         }
-        setGecelikUcret(gecelikUcret);
-        setKapasite(kapasite);
+        if (kapasite < 1 || kapasite > 6) {
+            throw new IllegalArgumentException("Kapasite 1 ile 6 arasinda olmalidir.");
+        }
+        if (geceFiyati <= 0) {
+            throw new IllegalArgumentException("Gece fiyati sifirdan buyuk olmalidir.");
+        }
 
-        this.odaNo = odaNo;
-        this.odaTipi = odaTipi.trim();
-        this.musaitMi = true;
+        this.odaNumarasi = odaNumarasi;
+        this.odaTipi = odaTipi;
+        this.kapasite = kapasite;
+        this.geceFiyati = geceFiyati;
     }
 
-    public int getOdaNo() {
-        return odaNo;
+    public int getOdaNumarasi() {
+        return odaNumarasi;
     }
 
     public String getOdaTipi() {
         return odaTipi;
     }
 
-    public double getGecelikUcret() {
-        return gecelikUcret;
-    }
-
-    public void setGecelikUcret(double gecelikUcret) {
-        if (gecelikUcret <= 0) {
-            throw new IllegalArgumentException("Gecelik ucret 0'dan buyuk olmalidir.");
-        }
-        this.gecelikUcret = gecelikUcret;
-    }
-
     public int getKapasite() {
         return kapasite;
     }
 
-    public void setKapasite(int kapasite) {
-        if (kapasite <= 0) {
-            throw new IllegalArgumentException("Oda kapasitesi en az 1 olmalidir.");
+    public double getGeceFiyati() {
+        return geceFiyati;
+    }
+
+    public void fiyatGuncelle(double yuzde) {
+        double yeniFiyat = this.geceFiyati * (1 + yuzde / 100.0);
+        if (yeniFiyat <= 0) {
+            throw new IllegalArgumentException("Yeni gece fiyati sifir veya daha kucuk olamaz.");
         }
-        this.kapasite = kapasite;
+        this.geceFiyati = yeniFiyat;
     }
 
-    public boolean isMusaitMi() {
-        return musaitMi;
-    }
-
-    public void setMusaitMi(boolean musaitMi) {
-        this.musaitMi = musaitMi;
-    }
-
-    public void odayiDoldur() {
-        if (!musaitMi) {
-            throw new IllegalStateException("Bu oda su anda zaten dolu.");
-        }
-        this.musaitMi = false;
-    }
-
-    public void odayiBosalt() {
-        this.musaitMi = true;
+    public void bilgiYazdir() {
+        System.out.println("Oda No: " + odaNumarasi + " | Tip: " + odaTipi + " | Kapasite: " + kapasite + " | Gece Fiyati: " + geceFiyati + " TL");
     }
 }

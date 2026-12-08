@@ -1,84 +1,42 @@
-import java.time.LocalDate;
-import java.util.ArrayList;
-
 public class Main {
     public static void main(String[] args) {
-        System.out.println("=== OTEL REZERVASYON SISTEMI BASLATILIYOR ===\n");
+        System.out.println("BPR217 Ödev 1 | Şevval Tutal | 250053440");
+        System.out.println("--------------------------------------------------");
 
-        ArrayList<Misafir> misafirler = new ArrayList<>();
-        ArrayList<Oda> odalar = new ArrayList<>();
-        ArrayList<Rezervasyon> rezervasyonlar = new ArrayList<>();
+        // En az 3 oda ve 2 misafir olusturma
+        Oda oda101 = new Oda(101, "Tek", 1, 1200.0);
+        Oda oda205 = new Oda(205, "Çift", 2, 2000.0);
+        Oda oda310 = new Oda(310, "Aile", 4, 3500.0);
 
-        // 1. Gecerli Misafir ve Oda Nesneleri Olusturma
-        Misafir m1 = new Misafir("Sevval", "Tutal", "05551112233");
-        Misafir m2 = new Misafir("Yelda", "Yilmaz", "05554445566");
-        misafirler.add(m1);
-        misafirler.add(m2);
+        Misafir misafir1 = new Misafir("Şevval", "Tutal", "05551112233");
+        Misafir misafir2 = new Misafir("Yelda", "Yılmaz", "05554445566");
 
-        Oda oda101 = new Oda(101, "Standart", 1500.0, 2);
-        Oda oda202 = new Oda(202, "Suit", 3200.0, 4);
-        odalar.add(oda101);
-        odalar.add(oda202);
+        System.out.println("--- Oda Bilgileri ---");
+        oda101.bilgiYazdir();
+        oda205.bilgiYazdir();
+        oda310.bilgiYazdir();
 
-        System.out.println("Kayitli Misafir Sayisi: " + misafirler.size());
-        System.out.println("Kayitli Oda Sayisi: " + odalar.size() + "\n");
+        // En az 3 rezervasyon (iki farkli rezervasyon ayni oda205 nesnesini kullaniyor, biri >= 7 gece)
+        Rezervasyon rez1 = new Rezervasyon(misafir1, oda205, 2, 3);
+        Rezervasyon rez2 = new Rezervasyon(misafir2, oda205, 2, 8);
+        Rezervasyon rez3 = new Rezervasyon(misafir1, oda310, 4, 5);
 
-        // 2. Gecerli Rezervasyon Olusturma ve Tutar Hesaplama
-        Rezervasyon rez1 = new Rezervasyon(
-                1,
-                m1,
-                oda101,
-                LocalDate.of(2026, 12, 15),
-                LocalDate.of(2026, 12, 18),
-                2
-        );
-        rezervasyonlar.add(rez1);
+        System.out.println("\n--- Rezervasyon Ozetleri (Fiyat Guncellemesi Oncesi) ---");
+        rez1.ozetYazdir();
+        rez2.ozetYazdir();
+        rez3.ozetYazdir();
 
-        System.out.println("--- Rezervasyon #1 Olusturuldu ---");
-        System.out.println("Misafir: " + rez1.getMisafir().tamAd() + " (" + rez1.getMisafir().getTelefon() + ")");
-        System.out.println("Oda: " + rez1.getOda().getOdaNo() + " - " + rez1.getOda().getOdaTipi());
-        System.out.println("Konaklama Suresi: " + rez1.geceSayisiHesapla() + " gece");
-        System.out.println("Toplam Tutar: " + rez1.toplamTutarHesapla() + " TL");
-        System.out.println("Oda 101 Musait Mi?: " + oda101.isMusaitMi() + "\n");
+        // Ortak kullanilan oda205 fiyatina %10 zam yapilmasi
+        System.out.println("\n--- Oda 205 Fiyatina %10 Zam Uygulanıyor ---");
+        oda205.fiyatGuncelle(10);
+        oda205.bilgiYazdir();
 
-        // 3. Kapsulleme ve Dogrulama Testleri (try-catch)
-        System.out.println("--- Dogrulama ve Hata Yakalama Testleri ---");
+        System.out.println("\n--- Ayni Odayi Kullanan Iki Rezervasyonun Yeni Ucretleri ---");
+        System.out.println("Rezervasyon 1 (3 gece) yeni toplam ucret: " + rez1.toplamUcret() + " TL");
+        System.out.println("Rezervasyon 2 (8 gece, %10 indirimli) yeni toplam ucret: " + rez2.toplamUcret() + " TL");
 
-        try {
-            new Misafir("", "Kaya", "05551234567");
-        } catch (IllegalArgumentException e) {
-            System.out.println("[Basarili Engel] Hatali misafir adi: " + e.getMessage());
-        }
-
-        try {
-            oda202.setGecelikUcret(-500);
-        } catch (IllegalArgumentException e) {
-            System.out.println("[Basarili Engel] Negatif oda ucreti: " + e.getMessage());
-        }
-
-        try {
-            new Rezervasyon(2, m2, oda101, LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 22), 1);
-        } catch (IllegalStateException e) {
-            System.out.println("[Basarili Engel] Dolu odaya rezervasyon: " + e.getMessage());
-        }
-
-        try {
-            new Rezervasyon(3, m2, oda202, LocalDate.of(2026, 12, 25), LocalDate.of(2026, 12, 20), 2);
-        } catch (IllegalArgumentException e) {
-            System.out.println("[Basarili Engel] Hatali tarih araligi: " + e.getMessage());
-        }
-
-        try {
-            new Rezervasyon(4, m2, oda202, LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 23), 6);
-        } catch (IllegalArgumentException e) {
-            System.out.println("[Basarili Engel] Kapasite asimi: " + e.getMessage());
-        }
-
-        // 4. Rezervasyon Iptali ve Oda Musaitlik Guncellemesi
-        System.out.println("\n--- Rezervasyon Iptal Testi ---");
-        rez1.rezervasyonuIptalEt();
-        System.out.println("Rezervasyon #1 Aktif Mi?: " + rez1.isAktifMi());
-        System.out.println("Iptal Sonrasi Oda 101 Musait Mi?: " + oda101.isMusaitMi());
-        System.out.println("Toplam Islem Goren Rezervasyon: " + rezervasyonlar.size());
+        // Gecersiz degerle nesne olusturma denemeleri (Rapor ekran goruntusu icin tek tek acilip kapatilacak)
+        //Misafir hataliMisafir = new Misafir("Ali", "Kaya", "055512345678");
+        // Rezervasyon hataliRezervasyon = new Rezervasyon(misafir2, oda101, 3, 2);
     }
 }

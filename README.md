@@ -11,5 +11,5 @@ Program: Bilgisayar Programcılığı
 GitHub Kullanıcı Adı: sevvallttl
 GitHub Repo Linki: https://github.com/sevvallttl/bpr217-odev1-250053440
 
-## Programın Çalıştırılması
-Projeyi IntelliJ IDEA ile açın. `src/Main.java` dosyasını açıp yeşil Run düğmesine basarak programı çalıştırabilirsiniz.
+## Çalıştırma Talimatı
+Projeyi IntelliJ IDEA üzerinde açın. Sol proje ağacından `src/Main.java` dosyasını açıp sağ üstteki yeşil Run (`▶`) düğmesine basarak programı çalıştırabilirsiniz.

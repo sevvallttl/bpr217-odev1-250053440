@@ -1,51 +1,27 @@
-import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
-
 public class Rezervasyon {
-    private int rezervasyonId;
     private Misafir misafir;
     private Oda oda;
-    private LocalDate girisTarihi;
-    private LocalDate cikisTarihi;
     private int kisiSayisi;
-    private boolean aktifMi;
+    private int geceSayisi;
 
-    public Rezervasyon(int rezervasyonId, Misafir misafir, Oda oda, LocalDate girisTarihi, LocalDate cikisTarihi, int kisiSayisi) {
-        if (rezervasyonId <= 0) {
-            throw new IllegalArgumentException("Rezervasyon ID 0'dan buyuk olmalidir.");
-        }
+    public Rezervasyon(Misafir misafir, Oda oda, int kisiSayisi, int geceSayisi) {
         if (misafir == null) {
-            throw new IllegalArgumentException("Misafir bilgisi bos olamaz.");
+            throw new IllegalArgumentException("Misafir bilgisi null olamaz.");
         }
         if (oda == null) {
-            throw new IllegalArgumentException("Oda bilgisi bos olamaz.");
+            throw new IllegalArgumentException("Oda bilgisi null olamaz.");
         }
-        if (!oda.isMusaitMi()) {
-            throw new IllegalStateException("Secilen oda su anda musait degil.");
-        }
-        if (girisTarihi == null || cikisTarihi == null) {
-            throw new IllegalArgumentException("Giris ve cikis tarihleri bos olamaz.");
-        }
-        if (!cikisTarihi.isAfter(girisTarihi)) {
-            throw new IllegalArgumentException("Cikis tarihi giris tarihinden sonra olmalidir.");
-        }
-        if (kisiSayisi <= 0 || kisiSayisi > oda.getKapasite()) {
+        if (kisiSayisi < 1 || kisiSayisi > oda.getKapasite()) {
             throw new IllegalArgumentException("Kisi sayisi 1 ile oda kapasitesi (" + oda.getKapasite() + ") arasinda olmalidir.");
         }
+        if (geceSayisi < 1 || geceSayisi > 30) {
+            throw new IllegalArgumentException("Gece sayisi 1 ile 30 arasinda olmalidir.");
+        }
 
-        this.rezervasyonId = rezervasyonId;
         this.misafir = misafir;
         this.oda = oda;
-        this.girisTarihi = girisTarihi;
-        this.cikisTarihi = cikisTarihi;
         this.kisiSayisi = kisiSayisi;
-        this.aktifMi = true;
-
-        this.oda.odayiDoldur();
-    }
-
-    public int getRezervasyonId() {
-        return rezervasyonId;
+        this.geceSayisi = geceSayisi;
     }
 
     public Misafir getMisafir() {
@@ -56,35 +32,26 @@ public class Rezervasyon {
         return oda;
     }
 
-    public LocalDate getGirisTarihi() {
-        return girisTarihi;
-    }
-
-    public LocalDate getCikisTarihi() {
-        return cikisTarihi;
-    }
-
     public int getKisiSayisi() {
         return kisiSayisi;
     }
 
-    public boolean isAktifMi() {
-        return aktifMi;
+    public int getGeceSayisi() {
+        return geceSayisi;
     }
 
-    public long geceSayisiHesapla() {
-        return ChronoUnit.DAYS.between(girisTarihi, cikisTarihi);
-    }
-
-    public double toplamTutarHesapla() {
-        return geceSayisiHesapla() * oda.getGecelikUcret();
-    }
-
-    public void rezervasyonuIptalEt() {
-        if (!aktifMi) {
-            throw new IllegalStateException("Bu rezervasyon zaten iptal edilmis.");
+    public double toplamUcret() {
+        double tutar = oda.getGeceFiyati() * geceSayisi;
+        if (geceSayisi >= 7) {
+            tutar = tutar * 0.90;
         }
-        this.aktifMi = false;
-        this.oda.odayiBosalt();
+        return tutar;
+    }
+
+    public void ozetYazdir() {
+        System.out.println("Misafir: " + misafir.tamAd()
+                + " | Oda No: " + oda.getOdaNumarasi()
+                + " | Gece Sayisi: " + geceSayisi
+                + " | Toplam Ucret: " + toplamUcret() + " TL");
     }
 }
